@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chipandblockstudio.com/sitemap.xml
