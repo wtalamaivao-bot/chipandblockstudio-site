@@ -1,3 +1,5 @@
 # Chip & Block Studio website
 
-Static site in `public/`, served by a Cloudflare Worker (static assets). Every push to `main` deploys via GitHub Actions.
+The live site for chipandblockstudio.com. Static files live in `public/`.
+
+A small Cloudflare Worker serves these files straight from this repo's `main` branch, so pushing a change to `public/` updates the live site within a few minutes (edge cache).
