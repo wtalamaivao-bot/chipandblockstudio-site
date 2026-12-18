@@ -741,6 +741,8 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}body{posit
   <form id="f" novalidate>
    <label>Your name<input id="nm" name="name" autocomplete="name"></label>
    <label>Business<input id="biz" name="business" autocomplete="organization"></label>
+   <label class="full">Email or phone<input id="reach" name="contact" autocomplete="email" inputmode="email" placeholder="So we can get back to you"></label>
+   <label class="hp" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">Website<input id="hpw" name="website" tabindex="-1" autocomplete="off"></label>
    <label class="full">What do you need most?
     <select id="need" name="need">
      <option>Not sure yet, help me figure it out</option>
@@ -948,9 +950,16 @@ f.addEventListener('submit',e=>{
  const v=id=>$(id).value.trim();
  ok.style.display='block';ok.textContent='';
  if(!v('nm')){ok.textContent='Add your name and we\u2019re good to go.';$('nm').focus();return}
- const body=`Name: ${v('nm')}\nBusiness: ${v('biz')}\nNeed: ${v('need')}\n\n${v('msg')}`;
- const a=document.createElement('a');a.href='mailto:hello@chipandblockstudio.com?subject='+encodeURIComponent('Free review: '+(v('biz')||v('nm')))+'&body='+encodeURIComponent(body);a.textContent='Open it in your email app';
- ok.append('Thanks, ',v('nm').split(' ')[0],'. ',a,' to send, or write to hello@chipandblockstudio.com.');
+ if(!v('reach')){ok.textContent='Add an email or phone so we can reply.';$('reach').focus();return}
+ const btn=f.querySelector('button[type=submit]');btn.disabled=true;ok.textContent='Sending\u2026';
+ const data={name:v('nm'),business:v('biz'),contact:v('reach'),need:v('need'),message:v('msg'),website:$('hpw').value};
+ fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+  .then(r=>r.json().then(j=>{if(!r.ok||!j.ok)throw 0}))
+  .then(()=>{f.reset();ok.textContent='Thanks, '+data.name.split(' ')[0]+'. It\u2019s in. We\u2019ll reply within 1 business day.'})
+  .catch(()=>{ok.textContent='';const body=`Name: ${data.name}\nBusiness: ${data.business}\nContact: ${data.contact}\nNeed: ${data.need}\n\n${data.message}`;
+   const a=document.createElement('a');a.href='mailto:hello@chipandblockstudio.com?subject='+encodeURIComponent('Free review: '+(data.business||data.name))+'&body='+encodeURIComponent(body);a.textContent='send it by email';
+   ok.append('That didn\u2019t go through. Please ',a,' or call (949) 331-6785.')})
+  .finally(()=>{btn.disabled=false});
 });
 }
 </script>
